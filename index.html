@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>잔광 당일 촬영표</title>
-<meta name="claude:search" content="단편영화 촬영 당일에 쓰는 콜시트. 세팅 순서대로 찍을 컷, 렌즈·거리·높이, 배우 동작을 한 줄씩 보여주고 찍은 컷을 눌러 체크한다. 위쪽 진행 막대로 지금 몇 번째 세팅인지 한눈에 본다. 촬영 순서표, 샷 체크리스트.">
+<meta name="claude:search" content="단편영화 촬영 당일에 쓰는 콜시트. 세팅 순서대로 찍을 컷과 렌즈·거리·높이를 보여주고, 네모를 눌러 찍은 컷을 체크한다. 컷 번호를 검색하거나 누르면 배우 감정, 그 컷의 대사, 이야기 속 앞뒤 컷이 펼쳐진다. 촬영 순서표, 샷 체크리스트, 컷 사전.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work, 현장용 콜시트
-   IDEA 스위스 기차 시간표처럼 큰 세팅 번호가 왼쪽에 걸리고, 컷은 한 줄씩 체크
+   IDEA 스위스 기차 시간표처럼 큰 세팅 번호가 왼쪽에 걸리고, 컷은 한 줄씩 체크, 누르면 대본이 펼쳐짐
    PICTURE 13개 세팅을 시간 길이대로 이은 진행 막대, 찍은 만큼 검게 채워짐
    COLOUR 흰 바탕, 검정, 신호 빨강(지금 세팅), 회색 하나
    TYPE Archivo 와이드 800 숫자 + Noto Sans KR
-   LAYOUT 위 제목과 진행 막대, 아래 꼭 지킬 것, 그 아래 세팅 목록 한 줄기 */
+   LAYOUT 위 제목, 고정 막대(진행+컷 검색), 꼭 지킬 것, 세팅 목록 한 줄기 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#333333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff3b5c);--redsoft:light-dark(#fff0f2,#2a0d12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input{font:inherit;color:inherit}
 .band{padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:900px;margin:0 auto}
 .num{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
@@ -31,21 +32,26 @@ h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 .count span{color:var(--mut);font-size:14px}
 .sticky{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
-.strip{display:flex;gap:2px;height:44px;margin-top:4px}
+.strip{display:flex;gap:2px;height:40px;margin-top:4px}
 .seg{position:relative;background:var(--soft);border:0;padding:0;cursor:pointer;border-radius:2px;overflow:hidden}
 .seg i{position:absolute;inset:0 auto 0 0;background:var(--ink);display:block}
-.seg em{position:absolute;left:4px;top:3px;font:800 12px/1 Archivo,sans-serif;font-style:normal;color:var(--mut);mix-blend-mode:normal}
+.seg em{position:absolute;left:4px;top:3px;font:800 12px/1 Archivo,sans-serif;font-style:normal;color:var(--mut)}
 .seg.done em{color:var(--bg)}
 .seg.now{outline:3px solid var(--red);outline-offset:-3px}
 .seg.now em{color:var(--red)}
-.now-line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding-block:10px 12px;font-size:15px}
+.bar2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:8px 10px}
+.now-line{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:15px}
 .now-line b{color:var(--red)}
 .now-line .mut{color:var(--mut)}
+form.find{display:flex;gap:6px;align-items:center}
+form.find input{width:7.5em;font-size:16px;padding:8px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);min-height:44px}
+form.find button{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.findmsg{font-size:14px;color:var(--red)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 24px;margin:0;padding:0;list-style:none}
 .rules li{border-top:2px solid var(--ink);padding-top:8px;font-size:15px}
 .rules b{display:block;font-size:16px}
 h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
-.setup{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;border-top:2px solid var(--ink);padding-block:14px 18px;scroll-margin-top:120px}
+.setup{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;border-top:2px solid var(--ink);padding-block:14px 18px;scroll-margin-top:180px}
 .setup.cur{border-top-color:var(--red)}
 .setup.cur .big{color:var(--red)}
 .setup.fin .big,.setup.fin .head{opacity:.4}
@@ -58,23 +64,46 @@ h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
 .chip.warn{background:var(--redsoft);color:var(--red);font-weight:600;white-space:normal}
 .note{font-size:14px;color:var(--mut);margin:4px 0 0}
 .cuts{list-style:none;margin:8px 0 0;padding:0}
-.cut{display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cut{display:grid;grid-template-columns:44px minmax(0,1fr);border-top:1px solid var(--line);scroll-margin-top:180px}
 .cut:first-child{border-top:0}
-.box{width:26px;height:26px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center;margin-top:1px}
-.cut.ok .box{background:var(--ink)}
-.cut.ok .box::after{content:"";width:12px;height:7px;border:3px solid var(--bg);border-top:0;border-right:0;transform:translate(0,-2px) rotate(-45deg)}
+.box{width:44px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:start center;padding-top:10px;-webkit-tap-highlight-color:transparent}
+.box span{width:26px;height:26px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center}
+.cut.ok .box span{background:var(--ink)}
+.cut.ok .box span::after{content:"";width:12px;height:7px;border:3px solid var(--bg);border-top:0;border-right:0;transform:translate(0,-2px) rotate(-45deg)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;text-align:left;background:none;border:0;padding:10px 0;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
 .cn{font-size:20px;line-height:1.2;white-space:nowrap}
 .cd b{display:block;font-size:16px;line-height:1.35}
 .cd span{display:block;font-size:15px;color:var(--mut);line-height:1.45}
 .cd .lens{color:var(--ink);font-size:14px;margin-top:2px}
+.arrow{font-size:13px;color:var(--mut);white-space:nowrap;padding-top:4px}
+.cut.open .arrow{color:var(--red)}
 .cut.ok .cd,.cut.ok .cn{opacity:.4;text-decoration:line-through}
-.cut:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.box:focus-visible,.row:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.cut.flash .row{background:var(--redsoft)}
+.det{grid-column:1/-1;background:var(--soft);border-left:4px solid var(--red);padding:14px 16px;margin:0 0 12px;border-radius:2px}
+.det h4{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
+.det h4:first-child{margin-top:0}
+.who{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:1px 8px;border-radius:3px;margin-right:6px}
+.feel{margin:0;font-size:16px}
+.script{margin:0;padding:0;list-style:none}
+.script li{padding:6px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.5}
+.script li:first-child{border-top:0}
+.script .sp{font-weight:800;margin-right:6px}
+.script .sp.a{color:var(--red)}
+.script .act{color:var(--mut);font-size:14px;display:block}
+.script li.stage{color:var(--mut);font-size:15px}
+.mix{font-size:14px;color:var(--mut);margin:0 0 6px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.nav button{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:left;cursor:pointer;min-height:44px}
+.nav button:last-child{text-align:right}
+.nav button small{display:block;color:var(--mut);font-size:13px}
+.nav button:disabled{opacity:.35;cursor:default}
 .drop{background:var(--soft);padding:14px 16px;border-radius:4px;font-size:15px}
 .drop b{font-size:16px}
-footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px}
-button.reset{font:inherit;font-size:15px;background:none;color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:10px 16px;cursor:pointer;min-height:44px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px}
+button.reset{font-size:15px;background:none;border:2px solid var(--ink);border-radius:4px;padding:10px 16px;cursor:pointer;min-height:44px}
 button.reset.arm{border-color:var(--red);color:var(--red)}
-@media(max-width:600px){.big{width:1.3em}.setup{gap:0 10px}.cut{grid-template-columns:28px auto minmax(0,1fr);gap:2px 10px}}
+@media(max-width:600px){.big{width:1.25em}.setup{gap:0 10px}.row{gap:2px 10px}.arrow{display:none}}
 @media(prefers-reduced-motion:no-preference){.seg i{transition:width .3s}}
 </style>
 
@@ -83,14 +112,21 @@ button.reset.arm{border-color:var(--red);color:var(--red)}
 <header class="band"><div class="wrap top">
   <div>
     <h1>잔광 당일 촬영표</h1>
-    <p class="sub">12월 13일 · 세팅 13개 · 약 5시간 25분 · 찍은 컷을 누르면 체크된다</p>
+    <p class="sub">12월 13일 · 세팅 13개 · 약 5시간 25분<br>네모를 누르면 체크, 컷을 누르면 감정·대사가 펼쳐진다</p>
   </div>
   <div class="count"><b class="num" id="cnt">0/28</b><span>컷 완료</span></div>
 </div></header>
 
 <div class="sticky band" style="padding-block:8px 0"><div class="wrap">
   <div class="strip" id="strip"></div>
-  <div class="now-line" id="nowline"></div>
+  <div class="bar2">
+    <div class="now-line" id="nowline"></div>
+    <form class="find" id="find" autocomplete="off">
+      <input id="q" inputmode="decimal" placeholder="컷 번호 3-2" aria-label="컷 번호">
+      <button type="submit">찾기</button>
+      <span class="findmsg" id="fmsg"></span>
+    </form>
+  </div>
 </div></div>
 
 <section class="band"><div class="wrap">
@@ -111,7 +147,7 @@ button.reset.arm{border-color:var(--red);color:var(--red)}
   <div class="drop"><b>시간이 모자라면</b> 1-5 실제 달리기를 먼저 빼고, 그다음 인서트 3-4 · 5-4 · 6-4 순서로 뺀다. 촬영이 끝나면 데이터를 두 곳에 백업한다.</div>
 </div></section>
 
-<footer class="band"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;width:100%">
+<footer class="band"><div class="wrap">
   <span>체크 표시는 이 기기에만 저장된다.</span>
   <button class="reset" id="reset" type="button">체크 모두 지우기</button>
 </div></footer>
@@ -132,23 +168,23 @@ const S=[
  {bg:"BG 04 골목",pos:"S#4 마스터",min:20,cam:["45mm","배우까지 5.5m","높이 100cm"],warn:"배경 크기 다시 맞추고 시작",cuts:[
   ["4-3","일어나 나감","벽을 짚고 일어날 때 카메라도 같이 올라간다."]]},
  {bg:"BG 04 골목",pos:"S#4 주인공 클로즈업",min:15,cam:["65mm","배우까지 2m","높이 80cm","고정"],warn:"이 값 그대로 9번에서 다시 쓴다. 꼭 적어 두기",cuts:[
-  ["4-1","안도 숨","옷 정리, 캡슐 확인, 깊은 숨. 코로 2초 들이쉬고 입으로 3초 내쉬며 눈 감고, 눈 뜨며 살짝 웃는다."]]},
+  ["4-1","안도 숨","옷 정리, 캡슐 확인, 깊은 숨."]]},
  {bg:"BG 04 방향 전환",pos:"S#4 요원 쪽",min:15,cam:["85mm","배우까지 4m"],cuts:[
   ["4-5","요원 무전 수신","걷다가 무전을 듣고 멈춘다."]]},
  {bg:"BG 03 골목 입구",pos:"입구 정면",min:30,cam:["45~50mm","배우까지 3.5m","눈높이"],cuts:[
   ["2-1","두리번·후드","주인공이 들어오면 카메라가 옆으로 따라가다 멈춘다. 후드를 쓸 때 천천히 다가간다."],
-  ["4-4","포위","앞에서 실물 조명이 켜지면 손으로 가린다. 뒤 LED에 병사 손전등. 캡슐을 안주머니에 넣는다."]]},
+  ["4-4","포위","앞에서 실물 조명이 켜지고, 뒤 LED에 병사 손전등. 캡슐을 안주머니에 넣는다."]]},
  {bg:"BG 05 마지막 대면",pos:"마스터",min:50,cam:["45mm","배우까지 5.5~6m","높이 120cm","고정"],note:"주인공 왼쪽, 요원 오른쪽.",cuts:[
-  ["5-1","마지막 대면 마스터","벽에 기대 주저앉은 주인공. 요원이 들어와 선다. 철수 지시, 병사 빛 꺼짐, 대화 전체, 총, 정적까지."],
-  ["6-1","캡슐 회수","요원이 무릎 꿇고 안주머니에서 캡슐을 꺼내 1초 보고 자기 코트에 넣는다."],
-  ["5-5","요원 등 너머","요원 뒷모습과 들린 팔 사이로 주인공 얼굴이 반쯤. 총소리와 함께 암전.","50mm · 요원까지 2.5m · 150cm"]]},
+  ["5-1","마지막 대면 마스터","철수 지시부터 대화, 총, 정적까지 한 번에."],
+  ["6-1","캡슐 회수","요원이 주인공 안주머니에서 캡슐을 꺼내 자기 코트에 넣는다."],
+  ["5-5","요원 등 너머","요원 들린 팔 사이로 주인공 얼굴이 반쯤. 총소리와 함께 암전.","50mm · 요원까지 2.5m · 150cm"]]},
  {bg:"BG 05",pos:"주인공 클로즈업",min:25,cam:["65mm","배우까지 2m","높이 80cm","고정"],warn:"5번 세팅에서 적은 값 그대로",cuts:[
   ["5-2","주인공 클로즈업","요원을 올려다보며 대사. 마지막 숨. 총을 피하지 않는다."]]},
  {bg:"BG 05 방향 전환",pos:"요원 쪽",min:30,cam:["언리얼 배경 180도 돌림"],cuts:[
   ["5-3","요원 로우앵글","주인공 눈높이에서 올려다본다. 대사, 미간, 총을 꺼내 든다.","75~85mm · 4m · 95cm"],
   ["6-2","거짓 보고","허리 위 크기. 바닥을 보며 무전한다.","85mm · 4m"]]},
  {bg:"엔딩 배경 (미정)",pos:"요원 뒷모습",min:20,cam:["45mm","6.5m 이상","고정"],cuts:[
-  ["6-3","새벽 엔딩","새벽빛 쪽으로 걷다 멈춰 하늘을 보고, 캡슐 확인하고 다시 걷는다. 점점 작아진다."]]},
+  ["6-3","새벽 엔딩","새벽빛 쪽으로 걷다 멈춰 하늘을 보고, 다시 걸어간다. 점점 작아진다."]]},
  {bg:"배경 상관없음",pos:"손·소품 인서트",min:20,cam:["135mm","아주 가깝게"],cuts:[
   ["4-2","캡슐","손바닥 위 녹색 캡슐."],
   ["1-4","캡슐 쥔 손","달리는 리듬으로 흔들리며 캡슐을 꽉 쥔다."],
@@ -161,6 +197,75 @@ const S=[
   ["1-3","뒤돌아보며 달리기","어깨 너머로 뒤를 보는 모습, 다시 앞을 보는 모습."],
   ["1-5","실제 달리기 (시간 남으면)","몇 걸음 달려오다 방향을 틀 때 카메라가 따라 돈다."]]}
 ];
+
+/* 대사: [말하는 사람, 대사, 행동]  말하는 사람이 ""이면 지문 */
+const D3=[
+ ["요원","결국 저질렀군. 그렇게 말렸는데도.","주인공에게 등을 돌린 채"],
+ ["주인공","…내가 포기할 거라고 생각했어?","이를 악물 듯"],
+ ["요원","네 고집이 여전하다는 건 알겠어. 목숨까지 걸 줄은 몰랐지만.","짧게 한숨"],
+ ["주인공","당신도 내가 왜 이러는지 알잖아.","캡슐을 더 꽉 쥐며"],
+ ["요원","안다고 해서 이해하는 건 아니야.","고개를 살짝 숙인다"],
+ ["주인공","그래서… 날 잡으러 온 건가?","눈을 피했다가 다시 본다"],
+ ["요원","아직 죽이기엔 네가 품은 씨앗이 너무 아깝거든.","반대쪽 벽을 손으로 짚으며"],
+ ["주인공","…그 말을 믿어도 되는 거야?","고개를 조금 더 내민다"],
+ ["","침묵 2초. 요원이 무전기를 천천히 든다. 주인공은 숨을 멈춘다."],
+ ["요원","(무전) 여기는 없다. 다른 곳을 수색해라.","평소 보고하는 말투"],
+ ["","주인공의 눈이 커졌다가 긴장이 풀린다."],
+ ["주인공","이 빚은 성공해서 갚도록 하지.","떠나는 요원의 뒷모습을 보며"],
+ ["","요원은 대답 없이 골목 안쪽으로 걸어간다."]];
+const D5=[
+ ["요원","(병사들에게) 이제 그만 철수해라. 내가 처리하겠다.","병사들 쪽을 보며"],
+ ["","병사들이 물러난다. 요원이 그제야 처음으로 주인공을 내려다본다."],
+ ["요원","후회는 없나?","감정 없이"],
+ ["주인공","후회할 거였으면 시작도 안 했어.","숨을 고르며 살짝 웃는다"],
+ ["요원","대체 왜 이렇게까지 하는 거냐.","고개를 살짝 기울이며"],
+ ["주인공","세상이 아무리 어두워도… 빛을 향해 자라는 건 막을 수 없어. 내가 꽃을 피우지 못해도 괜찮아. 언젠가 누군가는 그 꽃을 볼 테니까.","안주머니 캡슐을 누르고, 마지막 문장에서 잠깐 먼 곳을 본다"],
+ ["요원","나도 한때는 희망이란 걸 믿었지. 하지만 이젠 아니야.","잠깐 다른 곳을 봤다가 다시 주인공을 본다"],
+ ["주인공","난 내가 해야 할 일을 했고… 당신은 당신의 역할에 충실했을 뿐이야.","요원 눈을 똑바로 보며"],
+ ["요원","네가 이렇게까지 한다고 세상이 달라질 것 같나?","목소리를 낮게"],
+ ["주인공","누군가는 해야 하잖아. 신도, 영웅도 아닌… 우리 같은 평범한 사람이.","담담하게"],
+ ["","요원이 미간을 살짝 찌푸리고 잠시 멈춘다."],
+ ["요원","마지막까지 고집은 여전하군.","짧게 코웃음"],
+ ["주인공","…당신도 언젠가는 알게 되겠지.","눈을 떼지 않고"],
+ ["","주인공이 깊게 숨을 쉰다. 요원이 코트에서 총을 천천히 꺼내 든다. 겨눈 채 2초."],
+ ["","총소리와 함께 암전. 쓰러진 주인공, 3초 정적."]];
+const NOLINE=[["","대사 없음"]];
+
+/* 컷별 상세: who 나오는 사람, feel 감정·연기, lines 대사, mix 편집 메모 */
+const C={
+ "1-1":{who:"주인공",feel:"쫓기는 공포. 숨이 턱까지 찼지만 캡슐은 절대 놓지 않는다. 후드를 깊게 쓴 모습도 한 장 찍는다.",lines:[["","예전 전화 통화 목소리가 깔린다 (대사 미정, 따로 녹음)"]]},
+ "1-2":{who:"주인공",feel:"필사적으로 달린다. 앞만 보고 간다.",lines:[["","전화 통화 목소리가 이어진다 (대사 미정)"]]},
+ "1-3":{who:"주인공",feel:"뒤에 누가 오는지 불안하게 확인하고, 다시 앞만 본다.",lines:[["","전화 통화 목소리가 이어진다 (대사 미정)"]]},
+ "1-4":{who:"주인공 손",feel:"지켜야 한다는 집념. 캡슐을 쥔 손에 힘이 들어가 있다.",lines:NOLINE},
+ "1-5":{who:"주인공",feel:"쫓기는 긴장. 방향을 틀 때 다급하게.",lines:NOLINE},
+ "2-1":{who:"주인공",feel:"경계. 멈춰서 왔던 길 한 번, 반대쪽 한 번 살핀다. 후드를 깊게 눌러쓰고 가슴의 캡슐을 손으로 한 번 확인한 뒤 걸어 나간다.",lines:NOLINE},
+ "2-2":{who:"주인공",feel:"상자 뒤에 등을 기대고 주저앉는다. 캡슐을 두 손으로 감싸고 숨을 참는다.",lines:NOLINE},
+ "2-3":{who:"주인공",feel:"발소리가 가까워지는 긴장. 눈만 그쪽으로 굴리다가 질끈 감는다.",lines:NOLINE},
+ "2-4":{who:"요원",feel:"천천히 걸어 들어오며 주변을 살핀다. 상자 쪽을 1초만 보고 못 본 척 고개를 돌린다. 감정은 드러내지 않는다.",lines:NOLINE},
+ "3-1":{who:"주인공 · 요원",feel:"주인공은 상자 뒤에서 눈만 내밀고 작은 목소리로 말한다. 요원은 끝까지 주인공을 쳐다보지 않고 수색하는 척하며 낮게 말한다.",lines:D3,mix:"편집에서 3-1, 3-2, 3-3이 대사에 따라 번갈아 나온다. 세 컷 모두 대화 전체를 찍는다."},
+ "3-2":{who:"주인공",feel:"경계와 의심. 무전을 듣고 놀랐다가 긴장이 풀린다. 마지막 대사는 떠나는 등을 보며.",lines:D3,mix:"3-1, 3-3과 번갈아 나온다. 대화 전체를 찍는다."},
+ "3-3":{who:"요원",feel:"냉정하다. 주인공을 보지 않고 벽과 골목 안쪽을 본다. \"안다고 해서 이해하는 건 아니야\"에서만 감정이 살짝 보인다.",lines:D3,mix:"3-1, 3-2와 번갈아 나온다. 대화 전체를 찍는다."},
+ "3-4":{who:"요원 손",feel:"침묵 2초 뒤, 망설이다 결심한 듯 무전기를 천천히 든다.",lines:[["요원","(무전) 여기는 없다. 다른 곳을 수색해라.","평소 보고하는 말투"]]},
+ "3-5":{who:"요원",feel:"대답하지 않고, 뒤돌아보지 않고 골목 안쪽으로 걸어간다.",lines:[["주인공","이 빚은 성공해서 갚도록 하지.","화면 밖에서"],["","요원은 대답 없이 지나간다."]]},
+ "4-1":{who:"주인공",feel:"요원 발소리가 사라질 때까지 보다가 천천히 고개를 돌린다. 옷매무새 정리, 손을 펴서 캡슐 확인. \"살았다\" 하는 숨: 코로 2초 들이쉬고, 입으로 3초 내쉬며 눈 감고, 눈 뜨며 살짝 웃는다.",lines:NOLINE,mix:"5-2 마지막 숨과 똑같이 한다."},
+ "4-2":{who:"주인공 손",feel:"캡슐이 아직 무사하다는 안도.",lines:NOLINE},
+ "4-3":{who:"주인공",feel:"벽을 짚고 일어나, 이번엔 뛰지 않고 조심스럽게 걸어 나간다.",lines:NOLINE},
+ "4-4":{who:"주인공",feel:"앞에서 강한 빛이 비추면 손으로 눈을 가린다. 뒤에서도 빛이 오면 돌아보고, 둘러싸인 걸 깨닫는다. 캡슐을 재킷 안주머니에 급히 넣는다.",lines:NOLINE},
+ "4-5":{who:"요원",feel:"걷다가 포위 무전을 듣고 멈춘다. 고개는 그대로, 눈만 아래로 내렸다가 다시 걷는다. 흔들림을 감춘다.",lines:[["","무전 소리로 포위 소식이 들린다"]]},
+ "5-1":{who:"주인공 · 요원",feel:"주인공은 지쳐서 벽에 기대 주저앉아 있고 숨이 거칠다. 요원은 들어와 서서, 병사들이 물러난 뒤 처음으로 주인공을 본다. 철수 지시, 병사 빛 꺼짐, 대화, 총, 정적까지 한 번에 간다.",lines:D5,mix:"5-1, 5-2, 5-3이 대사에 따라 번갈아 나온다. 총소리 뒤에는 이 마스터로 쓰러진 주인공을 3초 보여 준다."},
+ "5-2":{who:"주인공",feel:"지쳤지만 담담하다. 살짝 웃을 수 있는 사람. 마지막 숨은 4-1과 똑같이. 총이 들려도 피하지 않고 2초 동안 올려다본다.",lines:D5,mix:"5-1, 5-3과 번갈아 나온다. 대화 전체를 찍는다."},
+ "5-3":{who:"요원",feel:"감정 없는 얼굴 아래 흔들림. 미간을 살짝 찌푸리는 순간이 핵심. 마지막 시선 뒤 총을 천천히 꺼내 든다.",lines:D5,mix:"5-1, 5-2와 번갈아 나온다. 대화 전체를 찍는다."},
+ "5-4":{who:"요원 손 · 주인공 손",feel:"요원이 코트에서 총을 천천히 꺼내는 손. 따로, 총소리 뒤 주머니를 누르던 주인공 손이 힘없이 떨어진다.",lines:NOLINE},
+ "5-5":{who:"요원 뒷모습 · 주인공",feel:"주인공은 요원 어깨와 팔 사이로 얼굴이 반쯤 보이게 앉는다. 겨눈 채 2초, 총소리와 함께 암전.",lines:[["","총소리, 화면 암전. 쏘는 불꽃은 없다."]],mix:"이 컷 다음은 암전, 그다음 5-1 마스터로 쓰러진 주인공."},
+ "6-1":{who:"요원",feel:"무릎을 꿇고 주인공 안주머니에서 캡슐을 꺼낸다. 1초 바라본 뒤 자기 코트에 넣는다. 요원의 진짜 선택이 처음 보이는 순간이지만 표정은 담담하게.",lines:NOLINE},
+ "6-2":{who:"요원",feel:"일어나 바닥을 보며 무전. 평소 보고하듯 아무렇지 않게 거짓말한다.",lines:[["요원","(무전) 네. CODE RED 목표 처리 완료했습니다. 대상이 훔친 물건은 수색 중입니다. 다시 보고하겠습니다.","바닥을 보며 평소 말투"]]},
+ "6-3":{who:"요원",feel:"천천히 걷다 멈춰 하늘을 2초 본다. 캡슐을 꺼내 한 번 보고 다시 넣은 뒤 걸어간다.",lines:NOLINE},
+ "6-4":{who:"캡슐",feel:"새벽빛 속의 캡슐. 희망이 다음 사람에게 이어졌다는 마지막 화면.",lines:NOLINE}
+};
+/* 이야기 순서 */
+const ORDER=["1-1","1-2","1-3","1-4","1-5","2-1","2-2","2-3","2-4","3-1","3-2","3-3","3-4","3-5","4-1","4-2","4-3","4-4","4-5","5-1","5-2","5-3","5-4","5-5","6-1","6-2","6-3","6-4"];
+const TITLE={};S.forEach(s=>s.cuts.forEach(c=>TITLE[c[0]]=c[1]));
+
 const KEY="janggwang-shoot-v1";
 let done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
@@ -170,6 +275,17 @@ const total=S.reduce((a,s)=>a+s.cuts.length,0);
 const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
 let acc=0;S.forEach(s=>{s.start=acc;acc+=s.min});
 
+function detail(id){
+ const d=C[id];const k=ORDER.indexOf(id);
+ const prev=ORDER[k-1],next=ORDER[k+1];
+ const lines=d.lines.map(l=>l[0]?`<li><span class="sp${l[0]==="요원"?" a":""}">${esc(l[0])}</span>${esc(l[1])}${l[2]?`<span class="act">${esc(l[2])}</span>`:""}</li>`:`<li class="stage">${esc(l[1])}</li>`).join("");
+ const nb=(x,lab)=>x?`<button type="button" data-go="${x}"><small>${lab}</small><span class="num">${x}</span> ${esc(TITLE[x])}</button>`:`<button type="button" disabled><small>${lab}</small>없음</button>`;
+ return `<h4>나오는 사람</h4><p class="feel"><span class="who">${esc(d.who)}</span></p>
+ <h4>감정과 연기</h4><p class="feel">${esc(d.feel)}</p>
+ <h4>대사</h4>${d.mix?`<p class="mix">${esc(d.mix)}</p>`:""}<ul class="script">${lines}</ul>
+ <h4>이야기 순서로 앞뒤 컷</h4><div class="nav">${nb(prev,"앞 컷")}${nb(next,"다음 컷")}</div>`;
+}
+
 const list=document.getElementById("list");
 list.innerHTML=S.map((s,i)=>`<article class="setup" id="s${i+1}">
  <div class="big num">${i+1}</div>
@@ -177,7 +293,11 @@ list.innerHTML=S.map((s,i)=>`<article class="setup" id="s${i+1}">
   <div class="head"><h3>${esc(s.bg)} · ${esc(s.pos)}</h3><span class="t num">${s.min}분 · 시작 +${hm(s.start)}</span></div>
   <div class="cam">${s.cam.map(c=>`<span class="chip">${esc(c)}</span>`).join("")}${s.warn?`<span class="chip warn">${esc(s.warn)}</span>`:""}</div>
   ${s.note?`<p class="note">${esc(s.note)}</p>`:""}
-  <ul class="cuts">${s.cuts.map(c=>`<li class="cut" tabindex="0" role="checkbox" data-id="${esc(c[0])}"><span class="box"></span><span class="cn num">${esc(c[0])}</span><span class="cd"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>${c[3]?`<span class="lens">${esc(c[3])}</span>`:""}</span></li>`).join("")}</ul>
+  <ul class="cuts">${s.cuts.map(c=>`<li class="cut" id="c${esc(c[0])}" data-id="${esc(c[0])}">
+   <button class="box" type="button" role="checkbox" aria-label="${esc(c[0])} 찍음"><span></span></button>
+   <button class="row" type="button" aria-expanded="false"><span class="cn num">${esc(c[0])}</span><span class="cd"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>${c[3]?`<span class="lens">${esc(c[3])}</span>`:""}</span><span class="arrow">대사·감정</span></button>
+   <div class="det" hidden></div>
+  </li>`).join("")}</ul>
  </div>
 </article>`).join("");
 
@@ -193,21 +313,45 @@ function render(){
   const seg=strip.children[i];
   seg.querySelector("i").style.width=(k/s.cuts.length*100)+"%";
   seg.classList.toggle("done",all);
-  const el=document.getElementById("s"+(i+1));
-  el.classList.toggle("fin",all);
+  document.getElementById("s"+(i+1)).classList.toggle("fin",all);
  });
  S.forEach((s,i)=>{strip.children[i].classList.toggle("now",i===cur);document.getElementById("s"+(i+1)).classList.toggle("cur",i===cur)});
- document.querySelectorAll(".cut").forEach(li=>{const ok=!!done[li.dataset.id];li.classList.toggle("ok",ok);li.setAttribute("aria-checked",ok)});
+ document.querySelectorAll(".cut").forEach(li=>{const ok=!!done[li.dataset.id];li.classList.toggle("ok",ok);li.querySelector(".box").setAttribute("aria-checked",ok)});
  document.getElementById("cnt").textContent=n+"/"+total;
  const nl=document.getElementById("nowline");
  if(cur<0){nl.innerHTML=`<b>전부 찍었다.</b><span class="mut">데이터 두 곳에 백업하기</span>`;return}
  const s=S[cur];const left=s.cuts.filter(c=>!done[c[0]]).map(c=>c[0]);
- nl.innerHTML=`<b>지금 ${cur+1}번</b><span>${esc(s.bg)} · ${esc(s.pos)}</span><span class="mut">남은 컷 ${esc(left.join(", "))}</span>`;
+ nl.innerHTML=`<b>지금 ${cur+1}번</b><span>${esc(s.pos)}</span><span class="mut">남은 컷 ${esc(left.join(", "))}</span>`;
 }
-function toggle(li){const id=li.dataset.id;if(done[id])delete done[id];else done[id]=Date.now();save();render()}
-list.addEventListener("click",e=>{const li=e.target.closest(".cut");if(li)toggle(li)});
-list.addEventListener("keydown",e=>{const li=e.target.closest(".cut");if(li&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggle(li)}});
+function setOpen(li,open){
+ const det=li.querySelector(".det");
+ if(open&&!det.innerHTML)det.innerHTML=detail(li.dataset.id);
+ det.hidden=!open;li.classList.toggle("open",open);
+ li.querySelector(".row").setAttribute("aria-expanded",open);
+}
+function go(id){
+ const li=document.getElementById("c"+id);if(!li)return false;
+ setOpen(li,true);
+ li.scrollIntoView({behavior:"smooth",block:"start"});
+ li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1200);
+ return true;
+}
+list.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
+ const li=e.target.closest(".cut");if(!li)return;
+ if(e.target.closest(".box")){const id=li.dataset.id;if(done[id])delete done[id];else done[id]=Date.now();save();render();return}
+ if(e.target.closest(".row"))setOpen(li,li.querySelector(".det").hidden);
+});
 strip.addEventListener("click",e=>{const b=e.target.closest(".seg");if(b)document.getElementById("s"+(+b.dataset.i+1)).scrollIntoView({behavior:"smooth",block:"start"})});
+const fmsg=document.getElementById("fmsg");
+document.getElementById("find").addEventListener("submit",e=>{
+ e.preventDefault();
+ const raw=document.getElementById("q").value.replace(/\s/g,"").replace(/[.\-_·]/g,"-");
+ let id=raw;
+ if(/^\d\d$/.test(raw))id=raw[0]+"-"+raw[1];
+ fmsg.textContent=go(id)?"":"없는 컷 번호";
+ if(fmsg.textContent)setTimeout(()=>fmsg.textContent="",2000);
+});
 const rb=document.getElementById("reset");let armT=0;
 rb.addEventListener("click",()=>{
  if(!rb.classList.contains("arm")){rb.classList.add("arm");rb.textContent="한 번 더 누르면 지워짐";clearTimeout(armT);armT=setTimeout(()=>{rb.classList.remove("arm");rb.textContent="체크 모두 지우기"},3000);return}
